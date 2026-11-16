@@ -198,6 +198,10 @@ class DualPressureAdvance:
         if es is None:
             raise self.printer.config_error(
                 "[dual_pa]: '%s' has no stepper" % (self.extruder_name,))
+        if hasattr(es, 'pa_model'):
+            raise self.printer.config_error(
+                "[dual_pa]: this is Kalico bleeding-edge-v2. Install the "
+                "bleeding-edge-v2 version with install_be2.sh")
         self.extruder = extruder
         self.ffi_main, self.lib = _load_lib()
         if self.push is None:

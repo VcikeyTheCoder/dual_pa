@@ -1,11 +1,12 @@
 # dual_pa
 
-Pressure advance with two values for Klipper and Kalico: one while the
-extruder speeds up (push), one while it slows down (pull).
+Calibrating one pressure advance value wasn't painful enough, so here are two.
+
+Pressure advance with two values for Klipper and Kalico. Push is used when
+the extruder speeds up, pull when it slows down. Set both the same and it
+works exactly like normal pressure advance.
 
 ![Corner](docs/images/dual_pa_corner.png)
-
-With equal values it is Klipper's pressure advance, step for step.
 
 ## Install
 
@@ -15,7 +16,10 @@ git clone https://github.com/VcikeyTheCoder/dual_pa.git
 bash ~/dual_pa/install.sh
 ```
 
-Then add to `printer.cfg`:
+On Kalico bleeding-edge-v2 use `bash ~/dual_pa/install_be2.sh` instead
+(more in [Kalico bleeding-edge-v2](docs/Dual_PA.md#kalico-bleeding-edge-v2)).
+
+Then add this to `printer.cfg`:
 
 ```
 [dual_pa]
@@ -23,23 +27,35 @@ push_pressure_advance: 0.0578
 pull_pressure_advance: 0.0493
 ```
 
-## Documentation
+Use your own values, these are just mine.
 
-See [docs/Dual_PA.md](docs/Dual_PA.md) for how it works, the settle time,
-configuration, commands and tuning.
+## Docs
+
+Everything else is in [docs/Dual_PA.md](docs/Dual_PA.md): how it works,
+settle time, config, commands and tuning.
 
 ## Files
 
 | File | |
 |---|---|
-| `dual_pa.py` | Klipper module (linked into `klippy/extras` or Kalico's `klippy/plugins`) |
+| `dual_pa.py` | The module (goes in `klippy/extras`, or `klippy/plugins` on Kalico) |
 | `dual_pa.c` | Extruder kinematics, built into `libdual_pa.so` |
-| `dual_pa.cfg` | Example section |
-| `install.sh` | Install, update, `--uninstall` |
-| `tests/` | Tests on Klipper's C code |
-| `scripts/make_graphs.py` | Draws the graphs in `docs/images` |
+| `dual_pa.cfg` | Example config |
+| `install.sh` | Install, update or `--uninstall` |
+| `bleeding_edge_v2/dual_pa.py` | Version for Kalico bleeding-edge-v2 (no C part) |
+| `install_be2.sh` | Install for Kalico bleeding-edge-v2 |
+| `tests/` | Tests |
+| `scripts/make_graphs.py` | Makes the graphs in `docs/images` |
+
+## Maintainer
+
+Made and maintained by ONBOX_CREATIONS. Issues and pull requests are welcome.
+
+## Contributors
+
+- ONBOX_CREATIONS
 
 ## License
 
-GNU GPLv3, like Klipper. `dual_pa.c` and parts of `dual_pa.py` are based
+GNU GPLv3, same as Klipper. `dual_pa.c` and parts of `dual_pa.py` are based
 on Klipper's `kin_extruder.c` and `extruder.py` by Kevin O'Connor.

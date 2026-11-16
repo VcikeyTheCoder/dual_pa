@@ -21,6 +21,12 @@ if [ ! -d "$KLIPPER_DIR/klippy/chelper" ]; then
     exit 1
 fi
 
+if [ "$1" != "--uninstall" ] && grep -q "class PALinearModel" \
+        "$KLIPPER_DIR/klippy/kinematics/extruder.py" 2>/dev/null; then
+    echo "This is Kalico bleeding-edge-v2: use install_be2.sh" >&2
+    exit 1
+fi
+
 # Kalico loads third party modules from klippy/plugins
 if [ -d "$KLIPPER_DIR/klippy/plugins" ]; then
     DEST="$KLIPPER_DIR/klippy/plugins"

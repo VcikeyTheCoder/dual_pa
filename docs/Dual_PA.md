@@ -2,7 +2,9 @@
 
 This document describes `[dual_pa]`, a Klipper module that uses one
 pressure advance value while the extruder speeds up and another while it
-slows down. It works with Klipper and Kalico.
+slows down. It works with Klipper and Kalico, and with Kalico
+bleeding-edge-v2 through a separate version (see
+[Kalico bleeding-edge-v2](#kalico-bleeding-edge-v2)).
 
 Read Klipper's [Pressure advance](https://www.klipper3d.org/Pressure_Advance.html)
 document first. `[dual_pa]` does not change how pressure advance is tuned,
@@ -158,6 +160,52 @@ value as `pressure_advance`.
 Check that the difference is real before using it: test the same filament
 a few times. If the two edges swap order between tests, use one value.
 
+## Kalico bleeding-edge-v2
+
+bleeding-edge-v2 has its own extruder kinematics: the extruder follows
+input shaping and the input smoothers, only the advance is smoothed, and
+the PA can change at any print time. The version in
+`bleeding_edge_v2/dual_pa.py` keeps those kinematics and only schedules the
+PA for every move:
+
+- speeding up: push
+- steady speed: from push to pull over `settle_time`, in steps of 10 ms
+- slowing down: pull
+
+Kalico blends every change over the smoothing window. The advance is PA
+times velocity, so it is 0 whenever the extruder stops: no filament is
+gained or lost. There is no C part to build.
+
+```
+cd ~
+git clone https://github.com/VcikeyTheCoder/dual_pa.git
+bash ~/dual_pa/install_be2.sh
+```
+
+`install.sh` stops on bleeding-edge-v2, and `install_be2.sh` stops on
+anything else. To remove it: `bash ~/dual_pa/install_be2.sh --uninstall`.
+
+The configuration, `SET_DUAL_PA` and `SET_PRESSURE_ADVANCE` work as above.
+Differences:
+
+- `pressure_advance_model` must be `linear` (the default).
+- `pressure_advance_time_offset` and extruder input smoothers
+  (`enabled_extruders` in `[input_shaper]`) keep working.
+- A stepper synced with `SYNC_EXTRUDER_MOTION` gets the values when it
+  syncs.
+
+Tests, with the linux MCU built in the Kalico checkout (`out/klipper.dict`):
+
+```
+KLIPPER_DIR=~/kalico python3 tests/test_be2.py
+```
+
+It runs test prints in batch mode, without and with an input smoother, and
+checks that equal values give the same steps as Kalico's own pressure
+advance, that different values keep the filament the same with the
+extruder between Kalico at the push and at the pull value, and that the
+commands run.
+
 ## Limits
 
 - Retracts, unretracts and extrude only moves get no pressure advance,
@@ -165,8 +213,8 @@ a few times. If the two edges swap order between tests, use one value.
 - Only the main extruder stepper is replaced at startup. Steppers synced
   later with `SYNC_EXTRUDER_MOTION` are switched over (and back) when the
   command runs.
-- The extruder trapq stores the advance in fields Klipper does not use
-  for the extruder. Other modules that read the extruder trapq directly
+- Klipper and Kalico main: the extruder trapq stores the advance in fields
+  Klipper does not use for the extruder. Other modules that read the extruder trapq directly
   see these values in its Y and Z columns.
 
 ## Tests
